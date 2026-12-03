@@ -2,6 +2,14 @@
 
 Extrator, explorador, criador e conversor de imagens **Xbox XISO / XDVDFS** com interface gráfica nativa escrita em **Rust puro** usando [`eframe`/`egui`](https://github.com/emilk/egui) e [`xdvdfs`](https://github.com/antangelo/xdvdfs).
 
+## Download
+
+Para usar no Windows sem precisar instalar Rust, baixe o executável pronto na página de Releases:
+
+- 👉 **[Baixar última versão (`xiso-xbox-windows-x86_64.exe` ou `.zip`)](https://github.com/alexdzindzik/Xiso-xbox/releases/latest)**
+
+Basta baixar o `.exe` e executar diretamente.
+
 ## Formatos suportados
 
 - **Raw XISO**

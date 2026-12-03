@@ -1,0 +1,48 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        run: cargo test
+
+      - name: Build release executable
+        run: cargo build --release
+
+      - name: Package release artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target/release/xiso-xbox.exe" "dist/xiso-xbox-windows-x86_64.exe" -Force
+          Compress-Archive -Path "target/release/xiso-xbox.exe", "README.md" -DestinationPath "dist/xiso-xbox-windows-x86_64.zip" -Force
+          $hashes = Get-FileHash -Algorithm SHA256 "dist/xiso-xbox-windows-x86_64.exe", "dist/xiso-xbox-windows-x86_64.zip" | ForEach-Object {
+            "$($_.Hash.ToLower())  $(Split-Path -Leaf $_.Path)"
+          }
+          $hashes | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding UTF8
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" `
+            "dist/xiso-xbox-windows-x86_64.exe" `
+            "dist/xiso-xbox-windows-x86_64.zip" `
+            "dist/SHA256SUMS.txt" `
+            --title "XISO Xbox ${{ github.ref_name }}" `
+            --notes "Executável Windows (x86_64) do XISO Xbox — extrator, explorador e criador de imagens Xbox XISO/XDVDFS em Rust."
