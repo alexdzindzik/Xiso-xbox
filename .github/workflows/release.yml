@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag da release (ex: v0.1.0)"
+        required: true
+        default: "v0.1.0"
 
 permissions:
   contents: write
@@ -40,9 +46,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${{ github.ref_name }}" `
-            "dist/xiso-xbox-windows-x86_64.exe" `
-            "dist/xiso-xbox-windows-x86_64.zip" `
-            "dist/SHA256SUMS.txt" `
-            --title "XISO Xbox ${{ github.ref_name }}" `
-            --notes "Executável Windows (x86_64) do XISO Xbox — extrator, explorador e criador de imagens Xbox XISO/XDVDFS em Rust."
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $tag = "${{ inputs.tag }}"
+          } else {
+            $tag = "${{ github.ref_name }}"
+          }
+
+          $files = @(
+            "dist/xiso-xbox-windows-x86_64.exe",
+            "dist/xiso-xbox-windows-x86_64.zip",
+            "dist/SHA256SUMS.txt"
+          )
+
+          gh release view "$tag" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload "$tag" @files --clobber
+          } else {
+            gh release create "$tag" @files `
+              --title "XISO Xbox $tag" `
+              --notes "Executável Windows (x86_64) do XISO Xbox — extrator, explorador e criador de imagens Xbox XISO/XDVDFS em Rust."
+          }
