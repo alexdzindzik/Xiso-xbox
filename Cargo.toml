@@ -1,0 +1,13 @@
+[package]
+name = "xiso-xbox"
+version = "0.1.0"
+edition = "2021"
+description = "Extrator, explorador e criador de imagens Xbox XISO/XDVDFS com interface gráfica em Rust"
+
+[dependencies]
+eframe = "0.38"
+rfd = "0.18"
+xdvdfs = { version = "0.8.3", features = ["sync"] }
+
+[dev-dependencies]
+tempfile = "3"
